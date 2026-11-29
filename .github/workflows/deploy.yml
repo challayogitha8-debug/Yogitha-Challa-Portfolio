@@ -1,9 +1,10 @@
-name: Deploy Portfolio to GitHub Pages
+﻿name: Deploy Portfolio to GitHub Pages
 
 on:
   push:
     branches:
       - main
+      - publish-static-portfolio
   workflow_dispatch:
 
 permissions:
@@ -16,59 +17,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 9
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
-
-      - name: Build portfolio
-        env:
-          PORT: 4173
-          BASE_PATH: /Yogitha-Challa-Portfolio/
-        run: pnpm --dir artifacts/yogitha-portfolio build
-
-      - name: Verify build output
-        run: |
-          echo "Checking Yogitha portfolio build output..."
-          ls -la artifacts/yogitha-portfolio
-          ls -la artifacts/yogitha-portfolio/dist
-          ls -la artifacts/yogitha-portfolio/dist/public
-          test -f artifacts/yogitha-portfolio/dist/public/index.html
-          echo "index.html found successfully!"
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./artifacts/yogitha-portfolio/dist/public
-
   deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     runs-on: ubuntu-latest
-    needs: build
-
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload portfolio
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./portfolio-static
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
